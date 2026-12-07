@@ -10,7 +10,7 @@ services:
       - ${BACKUP_TEST_DRIVE:?}:/drive
 
   backup-ping:
-    image: alpine:3.23
+    image: alpine:3.25
     networks:
       - pigeon
     # prints the request line of each ping
@@ -21,7 +21,7 @@ services:
         while true; do printf 'HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n' | nc -l -p 80 | head -n 1; done
 
   secondary-db-importer:
-    image: alpine:3.23
+    image: alpine:3.25
     depends_on: !reset {}
     user: root
     environment:
@@ -29,11 +29,11 @@ services:
     command: ["sleep", "infinity"]
 
   score-storage:
-    image: alpine:3.23
+    image: alpine:3.25
     depends_on: !reset {}
     command: ["sleep", "infinity"]
 
   telegram-app:
-    image: alpine:3.23
+    image: alpine:3.25
     depends_on: !reset {}
     command: ["sleep", "infinity"]
