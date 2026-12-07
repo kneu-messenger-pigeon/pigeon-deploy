@@ -55,7 +55,7 @@ jobs:
 
       - name: Detect changes in docker-compose.prod.yml
         id: detect-changes
-        run: git diff --name-status docker-compose.prod.yml | grep docker-compose.prod.yml && echo "change_detected=1" >> $GITHUB_OUTPUT || echo "No changes"
+        run: git diff --name-status docker-compose.prod.yml | grep docker-compose.prod.yml && echo "change_detected=1" >> "$GITHUB_OUTPUT" || echo "No changes"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -98,15 +98,38 @@ jobs:
 
       - name: Set current date
         id: date
-        run: echo "NOW=$(date +'%Y-%m-%dT%H:%M:%S')" >> $GITHUB_OUTPUT
+        run: echo "NOW=$(date +'%Y-%m-%dT%H:%M:%S')" >> "$GITHUB_OUTPUT"
 
       - name: Commit report
+        env:
+          BRANCH: ${{ github.ref_name }}
+          MESSAGE: Updated docker-compose.prod.yml - ${{ steps.date.outputs.NOW }}
         run: |
           git config --global user.name '${{ github.actor }}'
           git config --global user.email '${{ github.actor }}@users.noreply.github.com'
           git add docker-compose.prod.yml README.md
-          git commit -m "Updated docker-compose.prod.yml - ${{ steps.date.outputs.NOW }}"
-          git tag -d stable || true
-          git tag -a stable -m "Updated docker-compose.prod.yml - ${{ steps.date.outputs.NOW }}"
-          git push
-          git push --tags --force
+          # The branch can hold them already: when the run is re-run after its commit
+          if git diff --cached --quiet; then
+            echo "$BRANCH has this docker-compose.prod.yml already"
+          else
+            git commit -m "$MESSAGE"
+          fi
+
+          # The branch and the stable tag, whose push deploys, go in one atomic push: both move
+          # or neither does. Pushed one after the other, the tag was once rejected after the
+          # branch had moved ("missing necessary objects", CI/CD run 47893178762).
+          for attempt in 1 2 3; do
+            if [ "$(git ls-remote origin "refs/tags/stable^{}" | cut -f1)" = "$(git rev-parse HEAD)" ]; then
+              echo "stable is $(git rev-parse --short HEAD) already"
+              exit 0
+            fi
+            git tag -f -a stable -m "$MESSAGE"
+            if git push --atomic origin "HEAD:refs/heads/$BRANCH" "+refs/tags/stable:refs/tags/stable"; then
+              exit 0
+            fi
+            echo "Push $attempt of 3 failed"
+            sleep $((attempt * 15))
+            # the branch may have moved since the checkout: the commit goes on top of it
+            git pull --rebase origin "$BRANCH"
+          done
+          exit 1
