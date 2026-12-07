@@ -1,0 +1,39 @@
+# Used by bin/test-backup-restore.sh, with docker-compose.base.yml. The rclone service backs up to
+# a folder of the host in place of Google Drive, pings backup-ping, and the services that use the
+# Redis are stand-ins that do nothing and need nothing else.
+services:
+  rclone:
+    environment:
+      RCLONE_CONFIG_GDRIVE_TYPE: alias
+      RCLONE_CONFIG_GDRIVE_REMOTE: /drive
+    volumes:
+      - ${BACKUP_TEST_DRIVE:?}:/drive
+
+  backup-ping:
+    image: alpine:3.23
+    networks:
+      - pigeon
+    # prints the request line of each ping
+    command:
+      - sh
+      - -c
+      - |
+        while true; do printf 'HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n' | nc -l -p 80 | head -n 1; done
+
+  secondary-db-importer:
+    image: alpine:3.23
+    depends_on: !reset {}
+    user: root
+    environment:
+      - STORAGE_FILE=/storage/storage.json
+    command: ["sleep", "infinity"]
+
+  score-storage:
+    image: alpine:3.23
+    depends_on: !reset {}
+    command: ["sleep", "infinity"]
+
+  telegram-app:
+    image: alpine:3.23
+    depends_on: !reset {}
+    command: ["sleep", "infinity"]

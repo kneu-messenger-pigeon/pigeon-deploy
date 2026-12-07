@@ -313,12 +313,31 @@ services:
       - |
         which redis-cli || apk add --no-cache redis;
         echo "$${RCLONE_CONFIG_GDRIVE_SERVICE_ACCOUNT_FILE_CONTENTS}" > "$${RCLONE_CONFIG_GDRIVE_SERVICE_ACCOUNT_FILE}";
+        # The backup of a Redis is its dump.rdb, once BGSAVE has written it: its AOF cannot be
+        # restored without the *.incr.aof files, which change all the time. bin/restore-redis.sh
+        # restores a backup. An empty Redis is not copied, so that its backup is kept, and the
+        # ping reports a failure.
         while true; do
-          redis-cli -h telegram-app-redis BGSAVE
-          redis-cli -h score-storage-redis BGSAVE
-          sleep 10
-          rclone copy -v . gdrive: --exclude="*.incr.aof"
-          wget --no-verbose --tries=3 --spider "${HEALTHCHECK_BACKUP_PING_URL}/$?"
+          status=0
+          includes=""
+          for redis in telegram-app-redis score-storage-redis; do
+            keys=$$(redis-cli -h $$redis DBSIZE)
+            if ! [ "$$keys" -gt 0 ] 2>/dev/null; then
+              echo "$$redis has no keys ($$keys): its backup is kept"; status=1; continue
+            fi
+            saved=$$(redis-cli -h $$redis LASTSAVE)
+            redis-cli -h $$redis BGSAVE SCHEDULE
+            i=0
+            while [ "$$(redis-cli -h $$redis LASTSAVE)" = "$$saved" ] && [ $$i -lt 60 ]; do sleep 5; i=$$((i + 1)); done
+            if [ "$$(redis-cli -h $$redis LASTSAVE)" = "$$saved" ]; then
+              echo "$$redis has not saved dump.rdb in 5 minutes"; status=1; continue
+            fi
+            includes="$$includes --include /$$redis/dump.rdb"
+          done
+          if [ -n "$$includes" ]; then
+            rclone copy -v . gdrive: $$includes || status=1
+          fi
+          wget --no-verbose --tries=3 --spider "${HEALTHCHECK_BACKUP_PING_URL}/$$status"
           sleep 12h
         done
 

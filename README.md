@@ -61,6 +61,86 @@ Architecturally it is designed as a cross-platform solution (for any messanger).
 
 [comment]: <> (End packages list)
 
+## Backups and recovery
+
+The app runs on one host, with no standby: when the host is lost, the app is down until it is
+deployed on another one. A recovery may lose up to a day of data, which the next copy of the
+secondary Dekanat DB brings back.
+
+| State | What it is | Backup |
+|-------|------------|--------|
+| `score-storage-redis` | scores, lessons, disciplines, the current year: what the bot shows | `dump.rdb`, every 12 hours |
+| `telegram-app-redis` | the students who authorized in the bot, and their chats | `dump.rdb`, every 12 hours |
+| Redpanda | the events between the services, kept 7 days | none: the importers write them again |
+| `secondary-db-importer-storage`, `realtime-importer-storage` | where the importers are in the Dekanat DBs | none: emptied, they import from the DB again |
+| VictoriaMetrics | metrics | none |
+
+The rclone service backs up the `dump.rdb` of each Redis to the Google Drive folder, once
+`BGSAVE` has written it, and pings `HEALTHCHECK_BACKUP_PING_URL` with `/0`, or with `/1` when a
+Redis was not backed up. It does not back up an empty Redis: a Redis lost and started again empty
+does not replace its backup. The AOF of a Redis is not backed up, as it cannot be restored without
+its `*.incr.aof` files. The `appendonlydir` folders that the Google Drive folder may still hold
+come from an older backup, which copied them without these files: they cannot be restored.
+
+[bin/test-backup-restore.sh](bin/test-backup-restore.sh) tests the backup and the restore with
+Docker. The [Backup test](.github/workflows/backup-test.yaml) workflow runs it when they change.
+
+### Restore a Redis
+
+On the host, in the folder of the deploy (`REMOTE_PROD_DIR`), with `INFISICAL_TOKEN` set to the
+token of the production environment:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/kneu-messenger-pigeon/pigeon-deploy/main/bin/restore-redis.sh
+chmod +x restore-redis.sh
+infisical run --env=prod -- ./restore-redis.sh score-storage-redis  # or telegram-app-redis
+```
+
+[restore-redis.sh](bin/restore-redis.sh) stops the Redis, the service that uses it and rclone,
+loads the last backup from Google Drive, or a `dump.rdb` given as the second argument, and starts
+them again. Do not copy a `dump.rdb` into the volume of a Redis by hand: with `appendonly yes`,
+Redis loads only its AOF, and starts empty when there is none.
+
+- After `score-storage-redis`, the script also empties the state of the watcher of
+  secondary-db-importer, which then imports the whole current education year from the secondary
+  DB: the scores changed since the backup come back, and their students may be notified of them
+  again.
+- After `telegram-app-redis`, the students who authorized in the bot since the backup have to
+  authorize again.
+
+### Redpanda lost
+
+When Redpanda does not start because its data is lost or corrupt, start it with an empty volume.
+On the host, in the folder of the deploy:
+
+```sh
+docker compose stop
+docker volume rm pigeon-app-prod_redpanda_data
+infisical run --env=prod -- ./run-production.sh
+```
+
+init-kafka creates the topics again, and the services read them from the start. The events that
+were not read yet are lost: the next copy of the secondary DB brings back their scores, but not
+the notifications they would have sent.
+
+### Host lost
+
+1. Set up a host with Docker and the Infisical CLI, and point the variables `SSH_HOST`, `SSH_USER`
+   and `REMOTE_PROD_DIR` and the secret `SSH_KEY` of this repository to it.
+2. Before the first deploy, restore both Redis in `REMOTE_PROD_DIR`:
+
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/kneu-messenger-pigeon/pigeon-deploy/main/docker-compose.prod.yml -o docker-compose.yml
+   curl -fsSLO https://raw.githubusercontent.com/kneu-messenger-pigeon/pigeon-deploy/main/bin/restore-redis.sh
+   chmod +x restore-redis.sh
+   infisical run --env=prod -- ./restore-redis.sh score-storage-redis
+   infisical run --env=prod -- ./restore-redis.sh telegram-app-redis
+   ```
+
+3. Run the Deploy production workflow. secondary-db-importer starts with an empty state and
+   imports the whole current education year, which brings back the scores changed since the
+   backup.
+
 ### References
 
  - [Codecov report page](https://app.codecov.io/gh/kneu-messenger-pigeon)
