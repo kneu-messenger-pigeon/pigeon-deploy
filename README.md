@@ -77,8 +77,9 @@ secondary Dekanat DB brings back.
 
 The rclone service backs up the `dump.rdb` of each Redis to the Google Drive folder, once
 `BGSAVE` has written it, and pings `HEALTHCHECK_BACKUP_PING_URL` with `/0`, or with `/1` when a
-Redis was not backed up. It does not back up an empty Redis: a Redis lost and started again empty
-does not replace its backup. The AOF of a Redis is not backed up, as it cannot be restored without
+Redis was not backed up; after `/1` it tries again in an hour. It starts once both Redis are
+healthy, and waits for a Redis that is still loading its data. It does not back up an empty
+Redis: a Redis lost and started again empty does not replace its backup. The AOF of a Redis is not backed up, as it cannot be restored without
 its `*.incr.aof` files. The `appendonlydir` folders that the Google Drive folder may still hold
 come from an older backup, which copied them without these files: they cannot be restored.
 
