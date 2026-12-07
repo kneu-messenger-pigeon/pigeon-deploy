@@ -143,8 +143,10 @@ services:
       timeout: 5s
       retries: 3
 
-  score-storage-writer:
-    image: ghcr.io/kneu-messenger-pigeon/storage-writer:main
+  # One process: the writer of Kafka to Redis and the score API, which were two services before,
+  # storage-writer and score-storage-api.
+  score-storage:
+    image: ghcr.io/kneu-messenger-pigeon/score-storage:main
     restart: always
     networks:
       - pigeon
@@ -152,22 +154,10 @@ services:
 #      - INFISICAL_TOKEN=$INFISICAL_TOKEN
       - KAFKA_HOST=redpanda:9092
       - REDIS_DSN=redis://score-storage-redis:6379
+      - LISTEN=:80
     depends_on:
       redpanda:
         condition: service_healthy
-      score-storage-redis:
-        condition: service_healthy
-
-  score-storage-api:
-    image: ghcr.io/kneu-messenger-pigeon/score-storage-api:main
-    restart: always
-    networks:
-      - pigeon
-    environment:
-#      - INFISICAL_TOKEN=$INFISICAL_TOKEN
-      - REDIS_DSN=redis://score-storage-redis:6379
-      - LISTEN=:80
-    depends_on:
       score-storage-redis:
         condition: service_healthy
   ### END section - score storage ###
@@ -223,7 +213,7 @@ services:
 #      - INFISICAL_TOKEN=$INFISICAL_TOKEN
       - KAFKA_HOST=redpanda:9092
       - REDIS_DSN=redis://telegram-app-redis:6379
-      - SCORE_STORAGE_API_HOST=http://score-storage-api
+      - SCORE_STORAGE_API_HOST=http://score-storage
       - AUTHORIZER_HOST=http://authorizer
       - COMMIT_THRESHOLD=1000
       - APP_SECRET=${APP_SECRET}
