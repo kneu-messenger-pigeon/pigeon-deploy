@@ -2,11 +2,20 @@
 # instead of using up the memory of the host that all of them share. A limit is about 3-4
 # times the peak of the container over 30 days (Docker Dashboard in Grafana, "Mem Usage"),
 # Redpanda's is its --memory plus half of it. Raise a limit when its container gets near it.
+#
+# Each container keeps at most 3 log files of 10 MB, instead of a log that grows till the
+# container is made again. Alloy of the host sends the logs to Loki, which keeps them 30 days.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
 services:
   # common nginx-gateway to have single public https-entrypoint for all services
   gateway:
     image: ghcr.io/kneu-messenger-pigeon/gateway@sha256:12ae391bfdceaf518532ddee8e5b317ac4147afdd716b88c4372bda3dcab155e
     mem_limit: 128m
+    logging: *logging
     restart: always
     networks:
       - pigeon
@@ -29,6 +38,7 @@ services:
   redpanda:
     image: redpandadata/redpanda@sha256:260532f70fd840bf2159106bd4ef900f199c1f5ca2a23cb362642320513b90f5
     mem_limit: 1536m
+    logging: *logging
     restart: always
     command:
       - redpanda
@@ -54,6 +64,7 @@ services:
   init-kafka:
     image: ghcr.io/kneu-messenger-pigeon/init-kafka@sha256:c1df6e5bfde28fde454f31d3c39c4d6107ba1fcdf5602ae0e2b8492347bf9ff4
     mem_limit: 64m
+    logging: *logging
     networks:
       - pigeon
     environment:
@@ -68,6 +79,7 @@ services:
   redpanda-console:
     image: redpandadata/console@sha256:aa055a971965606f89c00cc2367e38c95f93f0cb3a4ff96701cbb117af8e23f8
     mem_limit: 512m
+    logging: *logging
     environment:
       - KAFKA_BROKERS=redpanda:9092
     restart: always
@@ -87,6 +99,7 @@ services:
   secondary-db-importer:
     image: ghcr.io/kneu-messenger-pigeon/secondary-db-importer@sha256:d6dd14a12f0530a3b018feaa083b8238ef2e788c8ba2099f00a547c98ef65281
     mem_limit: 512m
+    logging: *logging
     restart: always
     volumes:
       - "secondary-db-importer-storage:/storage"
@@ -111,6 +124,7 @@ services:
   realtime-importer:
     image: ghcr.io/kneu-messenger-pigeon/realtime-importer@sha256:3fe6838cea8eb19db061b992163d26ef05d80c263bb28879ccfe0774bfed3ba7
     mem_limit: 1g
+    logging: *logging
     restart: always
     networks:
       - pigeon
@@ -131,6 +145,7 @@ services:
   score-storage-redis:
     image: redis@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434
     mem_limit: 1g
+    logging: *logging
     restart: always
     volumes:
       - score-storage-redis:/data
@@ -147,6 +162,7 @@ services:
   score-storage:
     image: ghcr.io/kneu-messenger-pigeon/score-storage@sha256:e1ea6f0ce56077065200cfd03f87e5989644bca44a863085deaa3a8e7794c64a
     mem_limit: 256m
+    logging: *logging
     restart: always
     networks:
       - pigeon
@@ -165,6 +181,7 @@ services:
   authorizer:
     image: ghcr.io/kneu-messenger-pigeon/authorizer@sha256:c15f55dd6b1146306903e146241317bb766f90ecf40baa0063b61bd87b579dce
     mem_limit: 256m
+    logging: *logging
     restart: always
     networks:
       - pigeon
@@ -185,6 +202,7 @@ services:
   telegram-app-redis:
     image: redis@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434
     mem_limit: 256m
+    logging: *logging
     restart: always
     volumes:
       - telegram-app-redis:/data
@@ -199,6 +217,7 @@ services:
   telegram-app:
     image: ghcr.io/kneu-messenger-pigeon/telegram-app@sha256:48ee433f2e39b7658b5f203ca89aae9a1b9ee66d653ba975b744ba95281c4765
     mem_limit: 512m
+    logging: *logging
     restart: always
     networks:
       - pigeon
@@ -227,6 +246,7 @@ services:
   victoria-metrics:
     image: victoriametrics/victoria-metrics@sha256:ba4d76cc1259e3cd11333778b303a9ba3e0929c7d6331888596abb056b31e4af
     mem_limit: 1g
+    logging: *logging
     restart: always
     networks:
       - pigeon
@@ -243,6 +263,7 @@ services:
   healthcheck-pinger:
     image: ghcr.io/kneu-messenger-pigeon/healthcheck-pinger@sha256:ffc7ec48e92aa061d6cf1677f635a7ba75a8d4a35659a64f32fc6cb45aaf226a
     mem_limit: 128m
+    logging: *logging
     restart: always
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -262,6 +283,7 @@ services:
   rclone:
     image: rclone/rclone@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
     mem_limit: 256m
+    logging: *logging
     restart: always
     # Started with the Redis, it found them loading their data, and backed up nothing
     depends_on:
