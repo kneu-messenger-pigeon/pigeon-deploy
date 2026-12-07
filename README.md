@@ -61,6 +61,17 @@ Architecturally it is designed as a cross-platform solution (for any messanger).
 
 [comment]: <> (End packages list)
 
+## Logs
+
+The Alloy of the host sends the logs of all its Docker containers to the Loki of the host, which
+keeps them 30 days. In Grafana, Explore with the Loki data source shows those of Pigeon in
+production with `{project="pigeon-app-prod"}`, and those of one service with
+`{project="pigeon-app-prod", service="score-storage"}`; `stream` tells `stdout` from `stderr`.
+Their configs are not in this repository: they are of the host, as Telegraf is.
+
+On the host each container keeps at most 3 log files of 10 MB, which `docker compose logs`
+reads.
+
 ## Backups and recovery
 
 The app runs on one host, with no standby: when the host is lost, the app is down until it is
