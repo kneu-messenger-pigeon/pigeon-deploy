@@ -134,7 +134,7 @@ services:
   # One process: the writer of Kafka to Redis and the score API, which were two services before,
   # storage-writer and score-storage-api.
   score-storage:
-    image: ghcr.io/kneu-messenger-pigeon/score-storage@sha256:7b8d5973de702c1ce2bea4a2387cab75768d69361e28ae8bcb08553f1eb61f6a
+    image: ghcr.io/kneu-messenger-pigeon/score-storage@sha256:e1ea6f0ce56077065200cfd03f87e5989644bca44a863085deaa3a8e7794c64a
     restart: always
     networks:
       - pigeon
