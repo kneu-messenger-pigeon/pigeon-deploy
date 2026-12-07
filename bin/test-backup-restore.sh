@@ -27,7 +27,9 @@ NEW_HOST=$COMPOSE_PROJECT_NAME-new-host
 cleanup() {
   docker compose down --volumes --remove-orphans --timeout 1 > /dev/null 2>&1 || true
   COMPOSE_PROJECT_NAME=$NEW_HOST docker compose down --volumes --timeout 1 > /dev/null 2>&1 || true
-  rm -rf "$BACKUP_TEST_DRIVE"
+  # rclone writes to the drive as root: on Linux only root may delete what it wrote
+  docker run --rm -v "$BACKUP_TEST_DRIVE:/drive" alpine:3.23 find /drive -mindepth 1 -delete > /dev/null 2>&1 || true
+  rm -rf "$BACKUP_TEST_DRIVE" || true
 }
 trap cleanup EXIT
 
