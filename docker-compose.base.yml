@@ -25,7 +25,7 @@ services:
 
   ### START section - kafka and related ##
   redpanda:
-    image: redpandadata/redpanda:latest
+    image: redpandadata/redpanda:v26.3.1
     restart: always
     command:
       - redpanda
@@ -64,7 +64,7 @@ services:
         condition: service_started
 
   redpanda-console:
-    image: redpandadata/console:latest
+    image: redpandadata/console:v3.15.0
     environment:
       - KAFKA_BROKERS=redpanda:9092
     restart: always
@@ -231,7 +231,7 @@ services:
   ### START section - utilities ###
 
   victoria-metrics:
-    image: victoriametrics/victoria-metrics:latest
+    image: victoriametrics/victoria-metrics:v1.158.0
     restart: always
     networks:
       - pigeon
