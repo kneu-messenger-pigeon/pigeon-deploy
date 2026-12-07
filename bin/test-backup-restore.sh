@@ -85,6 +85,12 @@ BACKED_UP=$(cd "$BACKUP_TEST_DRIVE" && find . -type f | sort | tr '\n' ' ')
   fail "the backup holds $BACKED_UP"
 echo "Backed up: $BACKED_UP"
 
+echo "== Start rclone with the Redis, as a deploy does: it backs them up"
+docker compose stop rclone score-storage-redis telegram-app-redis > /dev/null
+docker compose up -d score-storage-redis telegram-app-redis rclone
+wait_for 90 "backup ping after the start" '[ "$(pings 0)" -ge 2 ]'
+[ "$(pings 1)" = 0 ] || fail "the backup failed after the start"
+
 echo "== Lose score-storage-redis: the new, empty one is not backed up"
 docker compose rm --stop --force rclone score-storage-redis > /dev/null
 docker volume rm "${COMPOSE_PROJECT_NAME}_score-storage-redis" > /dev/null

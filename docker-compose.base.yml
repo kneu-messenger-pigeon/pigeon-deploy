@@ -287,6 +287,12 @@ services:
     image: rclone/rclone:1.76.0
     mem_limit: 256m
     restart: always
+    # Started with the Redis, it found them loading their data, and backed up nothing
+    depends_on:
+      telegram-app-redis:
+        condition: service_healthy
+      score-storage-redis:
+        condition: service_healthy
     networks:
       - pigeon
     volumes:
@@ -316,16 +322,24 @@ services:
         # The backup of a Redis is its dump.rdb, once BGSAVE has written it: its AOF cannot be
         # restored without the *.incr.aof files, which change all the time. bin/restore-redis.sh
         # restores a backup. An empty Redis is not copied, so that its backup is kept, and the
-        # ping reports a failure.
+        # ping reports a failure. After a failure the backup is tried again in an hour.
         while true; do
           status=0
           includes=""
           for redis in telegram-app-redis score-storage-redis; do
+            # a Redis answers LOADING, not its number of keys, till it has loaded its data
             keys=$$(redis-cli -h $$redis DBSIZE)
-            if ! [ "$$keys" -gt 0 ] 2>/dev/null; then
-              echo "$$redis has no keys ($$keys): its backup is kept"; status=1; continue
+            i=0
+            while ! [ "$$keys" -ge 0 ] 2>/dev/null && [ $$i -lt 60 ]; do sleep 5; keys=$$(redis-cli -h $$redis DBSIZE); i=$$((i + 1)); done
+            if ! [ "$$keys" -ge 0 ] 2>/dev/null; then
+              echo "$$redis has not told its number of keys in 5 minutes: $$keys"; status=1; continue
+            fi
+            if [ "$$keys" = 0 ]; then
+              echo "$$redis has no keys: its backup is kept"; status=1; continue
             fi
             saved=$$(redis-cli -h $$redis LASTSAVE)
+            # LASTSAVE is in seconds: a save in the same second as the last one would not change it
+            sleep 1
             redis-cli -h $$redis BGSAVE SCHEDULE
             i=0
             while [ "$$(redis-cli -h $$redis LASTSAVE)" = "$$saved" ] && [ $$i -lt 60 ]; do sleep 5; i=$$((i + 1)); done
@@ -338,7 +352,7 @@ services:
             rclone copy -v . gdrive: $$includes || status=1
           fi
           wget --no-verbose --tries=3 --spider "${HEALTHCHECK_BACKUP_PING_URL}/$$status"
-          sleep 12h
+          if [ $$status = 0 ]; then sleep 12h; else sleep 1h; fi
         done
 
   ### END section - utilities ###
