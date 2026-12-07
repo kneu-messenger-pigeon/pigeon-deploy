@@ -77,7 +77,7 @@ services:
   # One process: the watcher of the secondary DB and the disciplines, lessons and scores
   # importers, which were four services before.
   secondary-db-importer:
-    image: ghcr.io/kneu-messenger-pigeon/secondary-db-importer@sha256:93fb9918244922c926ab0f8c75e7bb8e22783d011a9fa5d5fa13858b4490e838
+    image: ghcr.io/kneu-messenger-pigeon/secondary-db-importer@sha256:d6dd14a12f0530a3b018feaa083b8238ef2e788c8ba2099f00a547c98ef65281
     restart: always
     volumes:
       - "secondary-db-importer-storage:/storage"
@@ -131,8 +131,10 @@ services:
       interval: 15s
       timeout: 5s
       retries: 3
-  score-storage-writer:
-    image: ghcr.io/kneu-messenger-pigeon/storage-writer@sha256:39d75e8b6206677e6e210652ebd2260f641cef746dd32cf07f78046e2e996a82
+  # One process: the writer of Kafka to Redis and the score API, which were two services before,
+  # storage-writer and score-storage-api.
+  score-storage:
+    image: ghcr.io/kneu-messenger-pigeon/score-storage@sha256:7b8d5973de702c1ce2bea4a2387cab75768d69361e28ae8bcb08553f1eb61f6a
     restart: always
     networks:
       - pigeon
@@ -140,21 +142,10 @@ services:
       #      - INFISICAL_TOKEN=$INFISICAL_TOKEN
       - KAFKA_HOST=redpanda:9092
       - REDIS_DSN=redis://score-storage-redis:6379
+      - LISTEN=:80
     depends_on:
       redpanda:
         condition: service_healthy
-      score-storage-redis:
-        condition: service_healthy
-  score-storage-api:
-    image: ghcr.io/kneu-messenger-pigeon/score-storage-api@sha256:418d6d228d8da57436d8d85e91e47063f8cfeae63d10c479920fcfff4aa30b2d
-    restart: always
-    networks:
-      - pigeon
-    environment:
-      #      - INFISICAL_TOKEN=$INFISICAL_TOKEN
-      - REDIS_DSN=redis://score-storage-redis:6379
-      - LISTEN=:80
-    depends_on:
       score-storage-redis:
         condition: service_healthy
   ### END section - score storage ###
@@ -202,7 +193,7 @@ services:
       #      - INFISICAL_TOKEN=$INFISICAL_TOKEN
       - KAFKA_HOST=redpanda:9092
       - REDIS_DSN=redis://telegram-app-redis:6379
-      - SCORE_STORAGE_API_HOST=http://score-storage-api
+      - SCORE_STORAGE_API_HOST=http://score-storage
       - AUTHORIZER_HOST=http://authorizer
       - COMMIT_THRESHOLD=1000
       - APP_SECRET=${APP_SECRET}
@@ -219,7 +210,7 @@ services:
 
   ### START section - utilities ###
   victoria-metrics:
-    image: victoriametrics/victoria-metrics@sha256:322a7a92fdcc269280e9c38af94c83bc76827a31b792acbc60e44394e7f29c20
+    image: victoriametrics/victoria-metrics@sha256:ba4d76cc1259e3cd11333778b303a9ba3e0929c7d6331888596abb056b31e4af
     restart: always
     networks:
       - pigeon
