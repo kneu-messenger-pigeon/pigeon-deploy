@@ -97,7 +97,7 @@ services:
   # One process: the watcher of the secondary DB and the disciplines, lessons and scores
   # importers, which were four services before.
   secondary-db-importer:
-    image: ghcr.io/kneu-messenger-pigeon/secondary-db-importer@sha256:cd56db615645d4ea0f3a0de71fa0cfbc76817c0ce897261f4ea26ddb45618ca3
+    image: ghcr.io/kneu-messenger-pigeon/secondary-db-importer@sha256:2b31dbce3670eaed5744b7a1e0605b57e8fcb9fbb3a80d74cc7e7cc9fa19f670
     mem_limit: 512m
     logging: *logging
     restart: always
