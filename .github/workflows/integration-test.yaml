@@ -8,17 +8,9 @@ on:
         required: false
         type: boolean
         default: true
-    secrets:
-      OVPN_CLIENT_KEY:
-        required: true
-      OVPN_TLS_CRYPT_KEY:
-        required: true
-      SSH_KEY:
-        required: true
-      INFISICAL_TOKEN_INTEGRATION_TEST:
-        required: true
-      CONTAINER_REGISTRY_READ_TOKEN:
-        required: true
+    # No secrets declared: CI/CD passes its own with `secrets: inherit` (CONTAINER_REGISTRY_READ_TOKEN),
+    # and the job takes the others from its environment, integration-test, which the caller cannot see:
+    # a secret declared required would fail the call once it is no longer a repository secret.
 
 permissions:
   contents: read
