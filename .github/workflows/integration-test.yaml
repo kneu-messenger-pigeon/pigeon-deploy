@@ -20,6 +20,9 @@ on:
       CONTAINER_REGISTRY_READ_TOKEN:
         required: true
 
+permissions:
+  contents: read
+
 concurrency:
   group: remote-server-with-openvpn-connection
   cancel-in-progress: false

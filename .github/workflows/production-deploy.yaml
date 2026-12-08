@@ -23,6 +23,10 @@ on:
 #      CONTAINER_REGISTRY_READ_TOKEN:
 #        required: true
 
+# GITHUB_TOKEN goes to the server in COMPOSE_URL and SCRIPT_URL, to download two files: it can only read.
+permissions:
+  contents: read
+
 concurrency:
   group: remote-server-with-openvpn-connection
   cancel-in-progress: false
