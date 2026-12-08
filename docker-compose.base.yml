@@ -160,11 +160,12 @@ services:
   ### START section - score storage ###
   score-storage-redis:
     image: redis:8.12.1-alpine3.23
-    # 3-4 times its peak once its data doubles: pigeon is to keep, next to the hash of the scores
-    # of each student and discipline, a hash of the update times of its halves. The fork of a
-    # BGSAVE or of an AOF rewrite takes more memory for a while too. Killed at its limit, the Redis
-    # is down till it has loaded its AOF again, and the writes of score-storage fail meanwhile.
-    mem_limit: 2g
+    # The Redis itself is small: on 2026-12-08 used_memory 32 MB, RSS 55 MB, 1.7 MB copied on write
+    # by the fork of its last BGSAVE. pigeon is to keep, next to the hash of the scores of each
+    # student and discipline, a hash of the update times of its halves, which may double the data:
+    # still far below 1g. Killed at its limit, the Redis is down till it has loaded its AOF again,
+    # and the writes of score-storage fail meanwhile.
+    mem_limit: 1g
     logging: *logging
     restart: always
     volumes:
