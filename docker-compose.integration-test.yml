@@ -39,6 +39,7 @@ services:
   init-kafka:
     environment:
       - START_TIMEOUT=3s
+      - FINISH_TIMEOUT=0s
 
   redpanda-console:
     profiles: [redpanda-ui-enabled]
