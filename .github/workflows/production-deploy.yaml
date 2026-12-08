@@ -59,6 +59,9 @@ jobs:
           DOCKER_PASSWORD: ${{ secrets.CONTAINER_REGISTRY_READ_TOKEN }}
         with:
           host: ${{ vars.SSH_HOST }}
+          # the server's ECDSA host key (.github/ssh_known_hosts): drone-ssh 1.8.2, which the action runs,
+          # negotiates that one; without a fingerprint it accepts any host key
+          fingerprint: SHA256:ZZC5YUVhxdSPG0yghtGRJebUbCg4Xwd/Nspj5ihsZtM
           username: ${{ vars.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           envs: COMPOSE_URL,SCRIPT_URL,INFISICAL_TOKEN,WORKDIR,DOCKER_USER,DOCKER_PASSWORD
