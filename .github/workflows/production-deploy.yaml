@@ -51,7 +51,7 @@ jobs:
           client-key: ${{ secrets.OVPN_CLIENT_KEY }}
           tls-crypt-key: ${{ secrets.OVPN_TLS_CRYPT_KEY }}
       - name: Execute deploy on production server
-        uses: appleboy/ssh-action@v1
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1
         env:
           INFISICAL_TOKEN: ${{ secrets.INFISICAL_TOKEN_PRODUCTION }}
           WORKDIR: ${{ vars.REMOTE_PROD_DIR }}

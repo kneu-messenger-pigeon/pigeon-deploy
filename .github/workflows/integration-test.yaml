@@ -34,8 +34,8 @@ jobs:
     environment: integration-test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         if: ${{ inputs.is-workflow-call }}
         with:
           name: docker-compose.prod.yml
@@ -79,7 +79,7 @@ jobs:
           exit 1
 
       - name: Execute integration test on remote server
-        uses: appleboy/ssh-action@v1
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1
         timeout-minutes: 10
         env:
           INFISICAL_TOKEN: ${{ secrets.INFISICAL_TOKEN_INTEGRATION_TEST }}
