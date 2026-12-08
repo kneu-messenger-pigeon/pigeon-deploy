@@ -34,7 +34,7 @@ x-logging: &logging
 services:
   # common nginx-gateway to have single public https-entrypoint for all services
   gateway:
-    image: ghcr.io/kneu-messenger-pigeon/gateway@sha256:62c748e9cfec6306172f2126a5b6c28d7b01b85f401800e0b13ab3319175d31a
+    image: ghcr.io/kneu-messenger-pigeon/gateway@sha256:58a154c6e9bff8d0f5aa69db0b63f3138cfdd568b8c82f1ac8e7cc933038fd8e
     mem_limit: 128m
     logging: *logging
     restart: always
@@ -150,7 +150,7 @@ services:
   ## Fake line to catch by `build-combined-readme.sh` and put into README.md Services
   ## image: ghcr.io/kneu-messenger-pigeon/realtime-capture:main
   realtime-importer:
-    image: ghcr.io/kneu-messenger-pigeon/realtime-importer@sha256:b0b4da20567896c67cf8d4f64d0682c38009c24330c6b9e1b5e002104a3278ec
+    image: ghcr.io/kneu-messenger-pigeon/realtime-importer@sha256:8c65d92c3c11e9427b5a9a3c4c8e445a14c131610996c926ca92941f5a054365
     dns_search: .
     mem_limit: 1g
     logging: *logging
@@ -225,7 +225,7 @@ services:
   ### END section - score storage ###
 
   authorizer:
-    image: ghcr.io/kneu-messenger-pigeon/authorizer@sha256:abf13844c98c04e76c07080b9655f2fdf6fc6a1c6a50011284043b8d14798748
+    image: ghcr.io/kneu-messenger-pigeon/authorizer@sha256:505e67a960163851c41c8c5bb5efd60e1454912555cd3c2ff0b7435b36ee82f4
     dns_search: .
     mem_limit: 256m
     logging: *logging
@@ -267,7 +267,7 @@ services:
       retries: 3
       start_period: 1m
   telegram-app:
-    image: ghcr.io/kneu-messenger-pigeon/telegram-app@sha256:4328229bec53157c677de4739032dc55ae6753f8e5341b1ac873bea27248d598
+    image: ghcr.io/kneu-messenger-pigeon/telegram-app@sha256:1c4689363982b64c2f473576f1016521c376a75f21cfd789f71be490f6c394be
     dns_search: .
     mem_limit: 512m
     logging: *logging
@@ -315,7 +315,7 @@ services:
       retries: 2
       start_period: 5s
   healthcheck-pinger:
-    image: ghcr.io/kneu-messenger-pigeon/healthcheck-pinger@sha256:b365cfc2af2ee359cc68dfe92921c7492ca13e2b47a4cd010edda4d511b85f9f
+    image: ghcr.io/kneu-messenger-pigeon/healthcheck-pinger@sha256:a73cf3abb189b72a9e1e9e7b33b4498cd78111139a24d9574137daf5317abf48
     mem_limit: 128m
     logging: *logging
     restart: always
