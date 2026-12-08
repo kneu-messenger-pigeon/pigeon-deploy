@@ -174,10 +174,13 @@ services:
       --save "3600 1000"
       --save "86400 1"
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      # Healthy once it has loaded its data: till then it answers PING with LOADING, on which
+      # redis-cli exits 0 too. A long load is not counted as failures in the first minute.
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
       interval: 15s
       timeout: 5s
       retries: 3
+      start_period: 1m
 
   # One process: the writer of Kafka to Redis and the score API, which were two services before,
   # storage-writer and score-storage-api.
@@ -241,10 +244,13 @@ services:
       --save "3600 100"
       --save "86400 1"
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      # Healthy once it has loaded its data: till then it answers PING with LOADING, on which
+      # redis-cli exits 0 too. A long load is not counted as failures in the first minute.
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
       interval: 15s
       timeout: 5s
       retries: 3
+      start_period: 1m
 
   telegram-app:
     image: ghcr.io/kneu-messenger-pigeon/telegram-app:main
