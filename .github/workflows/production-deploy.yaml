@@ -11,18 +11,6 @@ on:
     types:
       - environments-updated
 
-#
-#  workflow_call:
-#    secrets:
-#      OVPN_CLIENT_KEY:
-#        required: true
-#      SSH_KEY:
-#        required: true
-#      INFISICAL_TOKEN_PRODUCTION:
-#        required: true
-#      CONTAINER_REGISTRY_READ_TOKEN:
-#        required: true
-
 # GITHUB_TOKEN goes to the server in COMPOSE_URL and SCRIPT_URL, to download two files: it can only read.
 permissions:
   contents: read
@@ -34,8 +22,9 @@ concurrency:
 jobs:
   deploy:
     name: Deploy production
-    # runs only for the stable tag or main (Settings > Environments); its own secrets, once moved there,
-    # are out of reach of a run on any other branch
+    # runs only for the stable tag or main (Settings > Environments); the secrets OVPN_CLIENT_KEY,
+    # OVPN_TLS_CRYPT_KEY, SSH_KEY and INFISICAL_TOKEN are the environment's, out of reach of a run on any
+    # other branch
     environment: production
     runs-on: ubuntu-latest
     env:
@@ -53,7 +42,7 @@ jobs:
       - name: Execute deploy on production server
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1
         env:
-          INFISICAL_TOKEN: ${{ secrets.INFISICAL_TOKEN_PRODUCTION }}
+          INFISICAL_TOKEN: ${{ secrets.INFISICAL_TOKEN }}
           WORKDIR: ${{ vars.REMOTE_PROD_DIR }}
           DOCKER_USER: ${{ github.repository_owner }}
           DOCKER_PASSWORD: ${{ secrets.CONTAINER_REGISTRY_READ_TOKEN }}

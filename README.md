@@ -139,7 +139,8 @@ the notifications they would have sent.
 ### Host lost
 
 1. Set up a host with Docker and the Infisical CLI, and point the variables `SSH_HOST`, `SSH_USER`
-   and `REMOTE_PROD_DIR` and the secret `SSH_KEY` of this repository to it.
+   and `REMOTE_PROD_DIR` and the secret `SSH_KEY` of the environments `integration-test` and
+   `production` to it.
 2. Before the first deploy, restore both Redis in `REMOTE_PROD_DIR`:
 
    ```sh

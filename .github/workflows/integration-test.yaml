@@ -22,7 +22,8 @@ concurrency:
 jobs:
   integration-test:
     name: Integration test
-    # runs only for main (Settings > Environments), as production for its tag and main
+    # runs only for main (Settings > Environments), as production for its tag and main; the secrets
+    # OVPN_CLIENT_KEY, OVPN_TLS_CRYPT_KEY, SSH_KEY and INFISICAL_TOKEN are the environment's
     environment: integration-test
     runs-on: ubuntu-latest
     steps:
@@ -75,7 +76,7 @@ jobs:
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1
         timeout-minutes: 10
         env:
-          INFISICAL_TOKEN: ${{ secrets.INFISICAL_TOKEN_INTEGRATION_TEST }}
+          INFISICAL_TOKEN: ${{ secrets.INFISICAL_TOKEN }}
           WORKDIR: ${{ vars.REMOTE_INTEGRATION_TEST_DIR }}
           DOCKER_USER: ${{ github.repository_owner }}
           DOCKER_PASSWORD: ${{ secrets.CONTAINER_REGISTRY_READ_TOKEN }}
