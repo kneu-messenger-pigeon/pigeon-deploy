@@ -75,6 +75,10 @@ jobs:
 
   commit-docker-compose-prod:
     name: Commit docker-compose.prod.yml
+    # TOKEN_TO_RUN_GITHUB_ACTION is a secret of the environment production, which only main and the stable
+    # tag may use (Settings > Environments): the PAT may bypass the rulesets, so no other branch may read it.
+    # The job releases to production, too: the stable tag it pushes starts Deploy production.
+    environment: production
     runs-on: ubuntu-latest
     needs:
       - integration-test
