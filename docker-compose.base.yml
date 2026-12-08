@@ -97,8 +97,11 @@ services:
     environment:
       - KAFKA_HOST=redpanda:9092
       - START_TIMEOUT=4s
-      # must be greater then services.kafka.healthcheck.interval (don't exit container until healthcheck done for Kafka service)
-      - FINISH_TIMEOUT=0s
+      # Stay up 70 s after the work: Alloy of the host looks for containers once a minute and only
+      # for those that run, so a container that lives a few seconds can be missing from Loki (its run
+      # of 2026-12-08 03:03 UTC is). Nothing in production waits for init-kafka; the integration
+      # test, which does, sets 0s.
+      - FINISH_TIMEOUT=70s
     restart: on-failure
     depends_on:
       redpanda:
