@@ -43,13 +43,13 @@ jobs:
       # renovate: datasource=github-releases depName=mikefarah/yq
       YQ_VERSION: v4.54.3
     steps:
-      - uses: actions/checkout@v7
-      - uses: frenck/action-setup-yq@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: frenck/action-setup-yq@c4b5be8b4a215c536a41d436757d9feb92836d4f # v1
         with:
           version: ${{ env.YQ_VERSION }}
-      - uses: imjasonh/setup-crane@v0.7
+      - uses: imjasonh/setup-crane@feee3b6bb0d4c68370f256a4502498c9227e5c6b # v0.7
       - name: Log in to Docker Hub
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
@@ -62,7 +62,7 @@ jobs:
         id: detect-changes
         run: git diff --name-status docker-compose.prod.yml | grep docker-compose.prod.yml && echo "change_detected=1" >> "$GITHUB_OUTPUT" || echo "No changes"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: docker-compose.prod.yml
           path: docker-compose.prod.yml
@@ -90,11 +90,11 @@ jobs:
         (github.event_name == 'workflow_dispatch' && inputs.force_commit_after_failed_tests == true)
       )
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.ref_name }}
           token: ${{ secrets.TOKEN_TO_RUN_GITHUB_ACTION }}
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: docker-compose.prod.yml
 
