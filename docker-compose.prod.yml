@@ -118,7 +118,7 @@ services:
   # One process: the watcher of the secondary DB and the disciplines, lessons and scores
   # importers, which were four services before.
   secondary-db-importer:
-    image: ghcr.io/kneu-messenger-pigeon/secondary-db-importer@sha256:7a68a42d66658402aeddbfc835285df3a1010847fc8a2ee743a5644460e991fd
+    image: ghcr.io/kneu-messenger-pigeon/secondary-db-importer@sha256:f80d60d8ca83e611a531943db4df0a09ee38db637bc691c2b9fe9c9b6c3b7a9e
     mem_limit: 512m
     logging: *logging
     restart: always
@@ -144,7 +144,7 @@ services:
   ## Fake line to catch by `build-combined-readme.sh` and put into README.md Services
   ## image: ghcr.io/kneu-messenger-pigeon/realtime-capture:main
   realtime-importer:
-    image: ghcr.io/kneu-messenger-pigeon/realtime-importer@sha256:4a4ebe34564d6a6cb176cd76a89012aa175b186caca99b1e032acd34ba3cf895
+    image: ghcr.io/kneu-messenger-pigeon/realtime-importer@sha256:9f0657775ec805091026ad00a79ac0d8d012f2fc59613453662af68fc0af770a
     mem_limit: 1g
     logging: *logging
     restart: always
