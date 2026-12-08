@@ -1,6 +1,8 @@
 # Used by bin/test-backup-restore.sh, with docker-compose.base.yml. The rclone service backs up to
 # a folder of the host in place of Google Drive, pings backup-ping, and the services that use the
-# Redis are stand-ins that do nothing and need nothing else.
+# Redis are stand-ins that do nothing and need nothing else. A stand-in is killed when it is
+# stopped: its sleep, the first process of the container, does not stop on SIGTERM, and would be
+# given the 45 seconds of stop_grace_period at each restore.
 services:
   rclone:
     environment:
@@ -27,13 +29,16 @@ services:
     environment:
       - STORAGE_FILE=/storage/storage.json
     command: ["sleep", "infinity"]
+    stop_signal: SIGKILL
 
   score-storage:
     image: alpine:3.25
     depends_on: !reset {}
     command: ["sleep", "infinity"]
+    stop_signal: SIGKILL
 
   telegram-app:
     image: alpine:3.25
     depends_on: !reset {}
     command: ["sleep", "infinity"]
+    stop_signal: SIGKILL

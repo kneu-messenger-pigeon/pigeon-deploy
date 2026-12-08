@@ -3,6 +3,13 @@
 # times the peak of the container over 30 days (Docker Dashboard in Grafana, "Mem Usage"),
 # Redpanda's is its --memory plus half of it. Raise a limit when its container gets near it.
 #
+# The Pigeon services in Go get 45 seconds to stop (stop_grace_period), not Docker's 10: after
+# SIGTERM score-storage and secondary-db-importer give their components up to 30 seconds, and the
+# others are to do the same. Killed sooner, a service loses what it had not written yet. A deploy
+# stops a container it recreates with `up --timeout 180` (bin/run-production.sh), which overrides
+# it; it is for `docker compose stop`, `restart` and `down`, as in bin/restore-redis.sh, and for a
+# restart of Docker or of the host.
+#
 # Each container keeps at most 3 log files of 10 MB, instead of a log that grows till the
 # container is made again. Alloy of the host sends the logs to Loki, which keeps them 30 days.
 x-logging: &logging
@@ -107,6 +114,7 @@ services:
     mem_limit: 512m
     logging: *logging
     restart: always
+    stop_grace_period: 45s
     volumes:
       - "secondary-db-importer-storage:/storage"
     networks:
@@ -132,6 +140,7 @@ services:
     mem_limit: 1g
     logging: *logging
     restart: always
+    stop_grace_period: 45s
     networks:
       - pigeon
     volumes:
@@ -177,6 +186,7 @@ services:
     mem_limit: 256m
     logging: *logging
     restart: always
+    stop_grace_period: 45s
     networks:
       - pigeon
     environment:
@@ -196,6 +206,7 @@ services:
     mem_limit: 256m
     logging: *logging
     restart: always
+    stop_grace_period: 45s
     networks:
       - pigeon
     environment:
@@ -240,6 +251,7 @@ services:
     mem_limit: 512m
     logging: *logging
     restart: always
+    stop_grace_period: 45s
     networks:
       - pigeon
     extra_hosts:
