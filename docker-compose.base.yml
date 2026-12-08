@@ -10,6 +10,18 @@
 # it; it is for `docker compose stop`, `restart` and `down`, as in bin/restore-redis.sh, and for a
 # restart of Docker or of the host.
 #
+# The services in Go that call other containers by name do not search the domain of the host
+# (dns_search: .). The host's resolv.conf searches kneu.edu.ua, whose wildcard record points every
+# name at Cloudflare, and Go's resolver tries a name with that suffix once Docker's DNS does not
+# know it: while a container is down or being recreated, a call to it went to the public internet,
+# with what the call carries (the APP_SECRET of telegram-app's calls to authorizer, the student ids
+# of its calls to score-storage). Seen on 2026-12-08: score-storage and telegram-app dialled
+# 172.67.207.185:6379 while their Redis were recreated. The others need no change: the Redis,
+# Redpanda and VictoriaMetrics call nobody; nginx and the redis-cli of rclone resolve with musl,
+# which does not search with Docker's ndots:0; the pinger calls only Docker's socket and full
+# domain names. The importers keep it until it is known that the host of their Dekanat DSN does
+# not need the search domain.
+#
 # Each container keeps at most 3 log files of 10 MB, instead of a log that grows till the
 # container is made again. Alloy of the host sends the logs to Loki, which keeps them 30 days.
 x-logging: &logging
@@ -75,6 +87,7 @@ services:
 
   init-kafka:
     image: ghcr.io/kneu-messenger-pigeon/init-kafka:main
+    dns_search: .
     mem_limit: 64m
     logging: *logging
     networks:
@@ -91,6 +104,7 @@ services:
 
   redpanda-console:
     image: redpandadata/console:v3.15.0
+    dns_search: .
     mem_limit: 512m
     logging: *logging
     environment:
@@ -198,6 +212,7 @@ services:
   # storage-writer and score-storage-api.
   score-storage:
     image: ghcr.io/kneu-messenger-pigeon/score-storage:main
+    dns_search: .
     mem_limit: 256m
     logging: *logging
     restart: always
@@ -218,6 +233,7 @@ services:
 
   authorizer:
     image: ghcr.io/kneu-messenger-pigeon/authorizer:main
+    dns_search: .
     mem_limit: 256m
     logging: *logging
     restart: always
@@ -268,6 +284,7 @@ services:
 
   telegram-app:
     image: ghcr.io/kneu-messenger-pigeon/telegram-app:main
+    dns_search: .
     mem_limit: 512m
     logging: *logging
     restart: always
