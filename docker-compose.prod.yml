@@ -225,7 +225,7 @@ services:
   ### END section - score storage ###
 
   authorizer:
-    image: ghcr.io/kneu-messenger-pigeon/authorizer@sha256:db1a0f93014c8ab30eda97b2fdc48df282e20cad837489d086c376395ea9364f
+    image: ghcr.io/kneu-messenger-pigeon/authorizer@sha256:1f155d729eac82e398e507c835aee016df9c39544e521d09fe244feda98a016b
     dns_search: .
     mem_limit: 256m
     logging: *logging
@@ -267,7 +267,7 @@ services:
       retries: 3
       start_period: 1m
   telegram-app:
-    image: ghcr.io/kneu-messenger-pigeon/telegram-app@sha256:4742580247448a1bc7cc0e30ede5625255d170d700f0222fefcf5cecabf26ed1
+    image: ghcr.io/kneu-messenger-pigeon/telegram-app@sha256:57333529fcd598d68cb4003bdefa4822a349a342891175bfcc1c4d37fafbcaf5
     dns_search: .
     mem_limit: 512m
     logging: *logging
