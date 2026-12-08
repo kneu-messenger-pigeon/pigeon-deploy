@@ -63,7 +63,8 @@ jobs:
         run: |
           key="$RUNNER_TEMP/ssh_key"
           (umask 077; printf '%s\n' "$SSH_KEY" > "$key")
-          ssh="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
+          # only the host keys of the server: a host on the way that answers in its place gets no SSH session
+          ssh="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$GITHUB_WORKSPACE/.github/ssh_known_hosts -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
           attempts=5
           for attempt in $(seq "$attempts"); do
             if rsync -avzrci --delete --exclude=".*" --exclude="docs/*" -e "$ssh" ./ "$REMOTE"; then
@@ -88,6 +89,9 @@ jobs:
           DOCKER_PASSWORD: ${{ secrets.CONTAINER_REGISTRY_READ_TOKEN }}
         with:
           host: ${{ vars.SSH_HOST }}
+          # the server's ECDSA host key (.github/ssh_known_hosts): drone-ssh 1.8.2, which the action runs,
+          # negotiates that one; without a fingerprint it accepts any host key
+          fingerprint: SHA256:ZZC5YUVhxdSPG0yghtGRJebUbCg4Xwd/Nspj5ihsZtM
           username: ${{ vars.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           envs: INFISICAL_TOKEN,WORKDIR,DOCKER_USER,DOCKER_PASSWORD,DOCKER_COMPOSE

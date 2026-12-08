@@ -1,0 +1,8 @@
+# Host keys of the server (vars.SSH_HOST, 10.253.1.98) that the workflows connect to over the VPN.
+# Taken on 2026-12-08 with ssh-keyscan and matching the known_hosts of the admin, who has logged in to
+# the server for long. If the server gets new host keys (a reinstall), the deploy fails on the host key
+# check: replace these lines, and the fingerprint of the ECDSA key in production-deploy.yaml and
+# integration-test.yaml (`ssh-keygen -lf .github/ssh_known_hosts`).
+10.253.1.98 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBLW4jSUxW7r3Iihu/5UA247ls5eEZN0jWonavythXorTy9HkKF5oytAAlvlY36Bzqe+UFyT+DYKBu2uY5r70eXY=
+10.253.1.98 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFqqppM7b/ekQSxhyjqvtxSpUT4TXuT+KtWwS2tRw+6o
+10.253.1.98 ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC55PzAzavyLKLFpDB0Heu9M0mMzUtGcfRqp/yDhNO6KUxdx3df4R62GoLFdgORZbH9joZuS1Rlc2s4HSC8xNxRlkU8r9IeCJx4SjxZdvTZnYqQ7apj4PpyEd4acAcdriz4yF+/UlL+k8VFsT9hK+HphGEKmlrSGEmW3mr8o0AsdpLxGLtlmoPWbK4A19O4/p1FEOYOGS8TTu0fEhATR6jSykvuusTS+vStuv0w04j4UgVm76cwPa/HbMnLZZdB8/IzAMsVmALAfVGI8jYuNBJBgQZnGXnhLyL15qM5OywpYOx4tM0ErTcrYGoaZ0EaDiSmH+996wKHMHMBDXOs9frV
