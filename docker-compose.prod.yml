@@ -13,7 +13,7 @@ x-logging: &logging
 services:
   # common nginx-gateway to have single public https-entrypoint for all services
   gateway:
-    image: ghcr.io/kneu-messenger-pigeon/gateway@sha256:12ae391bfdceaf518532ddee8e5b317ac4147afdd716b88c4372bda3dcab155e
+    image: ghcr.io/kneu-messenger-pigeon/gateway@sha256:c5ed1b7aecf7e7a368cd7ebc3220b8438439d445477f5aff79bf4e317cfa8980
     mem_limit: 128m
     logging: *logging
     restart: always
