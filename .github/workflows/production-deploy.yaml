@@ -34,6 +34,9 @@ concurrency:
 jobs:
   deploy:
     name: Deploy production
+    # runs only for the stable tag or main (Settings > Environments); its own secrets, once moved there,
+    # are out of reach of a run on any other branch
+    environment: production
     runs-on: ubuntu-latest
     env:
       COMPOSE_URL: https://${{ github.token }}@raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/docker-compose.prod.yml
