@@ -19,8 +19,10 @@
 # 172.67.207.185:6379 while their Redis were recreated. The others need no change: the Redis,
 # Redpanda and VictoriaMetrics call nobody; nginx and the redis-cli of rclone resolve with musl,
 # which does not search with Docker's ndots:0; the pinger calls only Docker's socket and full
-# domain names. The importers keep it until it is known that the host of their Dekanat DSN does
-# not need the search domain.
+# domain names. The importers have it too: they call Redpanda by name, and nothing they call needs
+# the search domain. realtime-importer's Dekanat DSN names the server by its IP in the VPN and its
+# SQS queue is a full domain name; secondary-db-importer's DSN names host.docker.internal, which
+# extra_hosts puts in /etc/hosts.
 #
 # Each container keeps at most 3 log files of 10 MB, instead of a log that grows till the
 # container is made again. Alloy of the host sends the logs to Loki, which keeps them 30 days.
@@ -125,6 +127,7 @@ services:
   # importers, which were four services before.
   secondary-db-importer:
     image: ghcr.io/kneu-messenger-pigeon/secondary-db-importer:main
+    dns_search: .
     mem_limit: 512m
     logging: *logging
     restart: always
@@ -151,6 +154,7 @@ services:
   ## image: ghcr.io/kneu-messenger-pigeon/realtime-capture:main
   realtime-importer:
     image: ghcr.io/kneu-messenger-pigeon/realtime-importer:main
+    dns_search: .
     mem_limit: 1g
     logging: *logging
     restart: always
