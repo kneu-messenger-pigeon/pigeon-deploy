@@ -20,6 +20,11 @@ on:
     types:
       - image-built
 
+# GITHUB_TOKEN can only read: the commit and the stable tag are pushed with TOKEN_TO_RUN_GITHUB_ACTION,
+# because a push made with GITHUB_TOKEN would not start Deploy production.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-cd
   cancel-in-progress: true

@@ -20,6 +20,9 @@ on:
       CONTAINER_REGISTRY_READ_TOKEN:
         required: true
 
+permissions:
+  contents: read
+
 concurrency:
   group: remote-server-with-openvpn-connection
   cancel-in-progress: false
@@ -27,6 +30,8 @@ concurrency:
 jobs:
   integration-test:
     name: Integration test
+    # runs only for main (Settings > Environments), as production for its tag and main
+    environment: integration-test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

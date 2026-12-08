@@ -21,6 +21,9 @@ on:
       - .github/workflows/backup-test.yaml
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   backup-test:
     name: Back up and restore the Redis
