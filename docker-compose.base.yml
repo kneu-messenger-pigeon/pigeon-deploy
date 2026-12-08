@@ -160,19 +160,30 @@ services:
   ### START section - score storage ###
   score-storage-redis:
     image: redis:8.12.1-alpine3.23
-    mem_limit: 1g
+    # 3-4 times its peak once its data doubles: pigeon is to keep, next to the hash of the scores
+    # of each student and discipline, a hash of the update times of its halves. The fork of a
+    # BGSAVE or of an AOF rewrite takes more memory for a while too. Killed at its limit, the Redis
+    # is down till it has loaded its AOF again, and the writes of score-storage fail meanwhile.
+    mem_limit: 2g
     logging: *logging
     restart: always
     volumes:
       - score-storage-redis:/data
     networks:
       - pigeon
+    # The AOF is written every second: a crash of the host loses about a second of writes at
+    # most. score-storage commits the Kafka offsets of raw-scores after its writes to the Redis,
+    # so what the Redis loses comes back only with a full import. The RDB snapshots go on, for
+    # rclone to back up dump.rdb: do not set save "". There is no maxmemory, so nothing is
+    # evicted; noeviction keeps a maxmemory added one day from silently dropping scores or the
+    # entries of the outbox stream scores_changes_outbox: the writes fail instead.
     command:
       redis-server
       --appendonly yes
       --appendfsync everysec
       --save "3600 1000"
       --save "86400 1"
+      --maxmemory-policy noeviction
     healthcheck:
       # Healthy once it has loaded its data: till then it answers PING with LOADING, on which
       # redis-cli exits 0 too. A long load is not counted as failures in the first minute.
@@ -237,12 +248,14 @@ services:
       - telegram-app-redis:/data
     networks:
       - pigeon
+    # as score-storage-redis: an AOF written every second, RDB snapshots for the backup, no eviction
     command:
       redis-server
       --appendonly yes
       --appendfsync everysec
       --save "3600 100"
       --save "86400 1"
+      --maxmemory-policy noeviction
     healthcheck:
       # Healthy once it has loaded its data: till then it answers PING with LOADING, on which
       # redis-cli exits 0 too. A long load is not counted as failures in the first minute.
