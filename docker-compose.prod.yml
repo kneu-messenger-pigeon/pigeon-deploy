@@ -97,7 +97,7 @@ services:
   # One process: the watcher of the secondary DB and the disciplines, lessons and scores
   # importers, which were four services before.
   secondary-db-importer:
-    image: ghcr.io/kneu-messenger-pigeon/secondary-db-importer@sha256:d6dd14a12f0530a3b018feaa083b8238ef2e788c8ba2099f00a547c98ef65281
+    image: ghcr.io/kneu-messenger-pigeon/secondary-db-importer@sha256:cd56db615645d4ea0f3a0de71fa0cfbc76817c0ce897261f4ea26ddb45618ca3
     mem_limit: 512m
     logging: *logging
     restart: always
@@ -122,7 +122,7 @@ services:
   ## Fake line to catch by `build-combined-readme.sh` and put into README.md Services
   ## image: ghcr.io/kneu-messenger-pigeon/realtime-capture:main
   realtime-importer:
-    image: ghcr.io/kneu-messenger-pigeon/realtime-importer@sha256:3fe6838cea8eb19db061b992163d26ef05d80c263bb28879ccfe0774bfed3ba7
+    image: ghcr.io/kneu-messenger-pigeon/realtime-importer@sha256:772bcc7c0cd59030b39b0693ade686744d4d9a1f28f6befc1d6b08fe9022fc24
     mem_limit: 1g
     logging: *logging
     restart: always
@@ -160,7 +160,7 @@ services:
   # One process: the writer of Kafka to Redis and the score API, which were two services before,
   # storage-writer and score-storage-api.
   score-storage:
-    image: ghcr.io/kneu-messenger-pigeon/score-storage@sha256:e1ea6f0ce56077065200cfd03f87e5989644bca44a863085deaa3a8e7794c64a
+    image: ghcr.io/kneu-messenger-pigeon/score-storage@sha256:73564619db8f9fa328d2f0089a56d222c4d5dc6301cc390c3fe006be1e4ea8c2
     mem_limit: 256m
     logging: *logging
     restart: always
@@ -215,7 +215,7 @@ services:
       timeout: 5s
       retries: 3
   telegram-app:
-    image: ghcr.io/kneu-messenger-pigeon/telegram-app@sha256:48ee433f2e39b7658b5f203ca89aae9a1b9ee66d653ba975b744ba95281c4765
+    image: ghcr.io/kneu-messenger-pigeon/telegram-app@sha256:d97e1b7899f92e32e7e686e74162b98d6cad2a4c6b82202a9fe7dec5882cec75
     mem_limit: 512m
     logging: *logging
     restart: always
