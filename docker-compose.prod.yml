@@ -315,7 +315,7 @@ services:
       retries: 2
       start_period: 5s
   healthcheck-pinger:
-    image: ghcr.io/kneu-messenger-pigeon/healthcheck-pinger@sha256:a73cf3abb189b72a9e1e9e7b33b4498cd78111139a24d9574137daf5317abf48
+    image: ghcr.io/kneu-messenger-pigeon/healthcheck-pinger@sha256:b7253d9d5dd4fb62fda9354f5c3f5e539f6989bf1661ba5a10f01aa085c2ec95
     mem_limit: 128m
     logging: *logging
     restart: always
