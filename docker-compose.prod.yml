@@ -3,6 +3,13 @@
 # times the peak of the container over 30 days (Docker Dashboard in Grafana, "Mem Usage"),
 # Redpanda's is its --memory plus half of it. Raise a limit when its container gets near it.
 #
+# The Pigeon services in Go get 45 seconds to stop (stop_grace_period), not Docker's 10: after
+# SIGTERM score-storage and secondary-db-importer give their components up to 30 seconds, and the
+# others are to do the same. Killed sooner, a service loses what it had not written yet. A deploy
+# stops a container it recreates with `up --timeout 180` (bin/run-production.sh), which overrides
+# it; it is for `docker compose stop`, `restart` and `down`, as in bin/restore-redis.sh, and for a
+# restart of Docker or of the host.
+#
 # Each container keeps at most 3 log files of 10 MB, instead of a log that grows till the
 # container is made again. Alloy of the host sends the logs to Loki, which keeps them 30 days.
 x-logging: &logging
@@ -101,6 +108,7 @@ services:
     mem_limit: 512m
     logging: *logging
     restart: always
+    stop_grace_period: 45s
     volumes:
       - "secondary-db-importer-storage:/storage"
     networks:
@@ -126,6 +134,7 @@ services:
     mem_limit: 1g
     logging: *logging
     restart: always
+    stop_grace_period: 45s
     networks:
       - pigeon
     volumes:
@@ -144,19 +153,32 @@ services:
   ### START section - score storage ###
   score-storage-redis:
     image: redis@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434
-    mem_limit: 1g
+    # 3-4 times its peak once its data doubles: pigeon is to keep, next to the hash of the scores
+    # of each student and discipline, a hash of the update times of its halves. The fork of a
+    # BGSAVE or of an AOF rewrite takes more memory for a while too. Killed at its limit, the Redis
+    # is down till it has loaded its AOF again, and the writes of score-storage fail meanwhile.
+    mem_limit: 2g
     logging: *logging
     restart: always
     volumes:
       - score-storage-redis:/data
     networks:
       - pigeon
-    command: redis-server --appendonly yes --appendfsync everysec --save "3600 1000" --save "86400 1"
+    # The AOF is written every second: a crash of the host loses about a second of writes at
+    # most. score-storage commits the Kafka offsets of raw-scores after its writes to the Redis,
+    # so what the Redis loses comes back only with a full import. The RDB snapshots go on, for
+    # rclone to back up dump.rdb: do not set save "". There is no maxmemory, so nothing is
+    # evicted; noeviction keeps a maxmemory added one day from silently dropping scores or the
+    # entries of the outbox stream scores_changes_outbox: the writes fail instead.
+    command: redis-server --appendonly yes --appendfsync everysec --save "3600 1000" --save "86400 1" --maxmemory-policy noeviction
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      # Healthy once it has loaded its data: till then it answers PING with LOADING, on which
+      # redis-cli exits 0 too. A long load is not counted as failures in the first minute.
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
       interval: 15s
       timeout: 5s
       retries: 3
+      start_period: 1m
   # One process: the writer of Kafka to Redis and the score API, which were two services before,
   # storage-writer and score-storage-api.
   score-storage:
@@ -164,6 +186,7 @@ services:
     mem_limit: 256m
     logging: *logging
     restart: always
+    stop_grace_period: 45s
     networks:
       - pigeon
     environment:
@@ -183,6 +206,7 @@ services:
     mem_limit: 256m
     logging: *logging
     restart: always
+    stop_grace_period: 45s
     networks:
       - pigeon
     environment:
@@ -208,17 +232,22 @@ services:
       - telegram-app-redis:/data
     networks:
       - pigeon
-    command: redis-server --appendonly yes --appendfsync everysec --save "3600 100" --save "86400 1"
+    # as score-storage-redis: an AOF written every second, RDB snapshots for the backup, no eviction
+    command: redis-server --appendonly yes --appendfsync everysec --save "3600 100" --save "86400 1" --maxmemory-policy noeviction
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      # Healthy once it has loaded its data: till then it answers PING with LOADING, on which
+      # redis-cli exits 0 too. A long load is not counted as failures in the first minute.
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
       interval: 15s
       timeout: 5s
       retries: 3
+      start_period: 1m
   telegram-app:
     image: ghcr.io/kneu-messenger-pigeon/telegram-app@sha256:d97e1b7899f92e32e7e686e74162b98d6cad2a4c6b82202a9fe7dec5882cec75
     mem_limit: 512m
     logging: *logging
     restart: always
+    stop_grace_period: 45s
     networks:
       - pigeon
     extra_hosts:
