@@ -150,7 +150,7 @@ services:
   ## Fake line to catch by `build-combined-readme.sh` and put into README.md Services
   ## image: ghcr.io/kneu-messenger-pigeon/realtime-capture:main
   realtime-importer:
-    image: ghcr.io/kneu-messenger-pigeon/realtime-importer@sha256:332d9dabffd8edbf95ea0e32f775bf93d8e6428db2b11789ae5be937c2ef656e
+    image: ghcr.io/kneu-messenger-pigeon/realtime-importer@sha256:f23ca0125b25041a2761d6ba566e6014ab1bf7ca5048525c2900c5472f01f230
     dns_search: .
     mem_limit: 1g
     logging: *logging
