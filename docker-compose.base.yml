@@ -61,7 +61,7 @@ services:
 
   ### START section - kafka and related ##
   redpanda:
-    image: redpandadata/redpanda:v26.3.1
+    image: redpandadata/redpanda:v26.3.2
     mem_limit: 1536m
     logging: *logging
     restart: always
