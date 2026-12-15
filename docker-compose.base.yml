@@ -180,7 +180,7 @@ services:
 
   ### START section - score storage ###
   score-storage-redis:
-    image: redis:8.12.1-alpine3.23
+    image: redis:8.12.2-alpine3.23
     # The Redis itself is small: on 2026-12-08 used_memory 32 MB, RSS 55 MB, 1.7 MB copied on write
     # by the fork of its last BGSAVE. pigeon is to keep, next to the hash of the scores of each
     # student and discipline, a hash of the update times of its halves, which may double the data:
@@ -264,7 +264,7 @@ services:
 
   ### START section - telegram app ###
   telegram-app-redis:
-    image: redis:8.12.1-alpine3.23
+    image: redis:8.12.2-alpine3.23
     mem_limit: 256m
     logging: *logging
     restart: always
