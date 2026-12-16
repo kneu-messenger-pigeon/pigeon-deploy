@@ -41,7 +41,7 @@ jobs:
       # which fails when the runner's address is rate limited (CI/CD run 47619531732).
       # The same yq also formats docker-compose.prod.yml the same way.
       # renovate: datasource=github-releases depName=mikefarah/yq
-      YQ_VERSION: v4.54.3
+      YQ_VERSION: v4.55.1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: frenck/action-setup-yq@c4b5be8b4a215c536a41d436757d9feb92836d4f # v1
