@@ -322,7 +322,7 @@ services:
   ### START section - utilities ###
 
   victoria-metrics:
-    image: victoriametrics/victoria-metrics:v1.158.0
+    image: victoriametrics/victoria-metrics:v1.159.0
     mem_limit: 1g
     logging: *logging
     restart: always
